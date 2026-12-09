@@ -1,0 +1,26 @@
+services:
+  backend:
+    image: ${DOCKERHUB_USERNAME}/taskflow-backend:latest
+    environment:
+      PORT: 5000
+      MONGODB_URI: ${MONGODB_URI}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CLIENT_ORIGIN: http://localhost
+    networks: [taskflow-net]
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+  frontend:
+    image: ${DOCKERHUB_USERNAME}/taskflow-frontend:latest
+    ports: ["80:80"]
+    networks: [taskflow-net]
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+    depends_on: [backend]
+networks:
+  taskflow-net:
+    driver: overlay
