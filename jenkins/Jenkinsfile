@@ -1,6 +1,10 @@
 pipeline {
   agent any
+  tools {
+    nodejs 'NodeJS'
+}
   environment {
+     DOCKERHUB_USERNAME = 'eltonrajkumar'
     TAG = "${BUILD_NUMBER}"
     IMAGE_BACKEND = "${DOCKERHUB_USERNAME}/taskflow-backend"
     IMAGE_FRONTEND = "${DOCKERHUB_USERNAME}/taskflow-frontend"
@@ -13,6 +17,7 @@ pipeline {
     stage('Build frontend') {
       steps { dir('frontend') { sh 'npm ci'; sh 'npm run build' } }
     }
+
     stage('Build and push Docker images') {
       steps {
         withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
