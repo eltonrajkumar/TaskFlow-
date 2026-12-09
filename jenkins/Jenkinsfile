@@ -32,6 +32,41 @@ pipeline {
         }
       }
     }
+
+stage('Deploy to AWS EC2') {
+    steps {
+        sshagent(credentials: ['aws-ec2-key']) {
+            sh '''
+                ssh -o StrictHostKeyChecking=accept-new ubuntu@13.62.101.197 '
+                    set -e
+
+                    docker pull eltonrajkumar/taskflow-backend:latest
+                    docker pull eltonrajkumar/taskflow-frontend:latest
+
+                    docker rm -f taskflow-frontend taskflow-backend || true
+
+                    docker run -d \
+                      --name taskflow-backend \
+                      --network taskflow-net \
+                      --network-alias backend \
+                      --restart unless-stopped \
+                      --env-file ~/taskflow-backend.env \
+                      eltonrajkumar/taskflow-backend:latest
+
+                    docker run -d \
+                      --name taskflow-frontend \
+                      --network taskflow-net \
+                      --restart unless-stopped \
+                      -p 80:80 \
+                      eltonrajkumar/taskflow-frontend:latest
+
+                    echo "TaskFlow deployed successfully!"
+                '
+            '''
+        }
+    }
+}
+
   }
   post {
     success { echo 'TaskFlow build and image publishing succeeded.' }
